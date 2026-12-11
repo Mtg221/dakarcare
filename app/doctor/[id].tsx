@@ -20,6 +20,7 @@ import { useSymptoms } from '../../context/SymptomsContext';
 import { supabase } from '../../lib/supabase';
 import { formatXof } from '../../lib/domain';
 import { scheduleAppointmentReminder } from '../../lib/notifications';
+import { getCardShadow, getElevatedShadow, RADIUS } from '../../lib/tokens';
 import type {
   ConsultationMode,
   Doctor,
@@ -30,7 +31,9 @@ import type {
 export default function DoctorDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { colors, notificationsEnabled } = useTheme();
+  const { colors, isDark, notificationsEnabled } = useTheme();
+  const cardShadow = getCardShadow(isDark);
+  const ctaShadow = getElevatedShadow(isDark);
   const { user } = useAuth();
   const { bookedSlots, createAppointment, refresh: refreshAppointments } = useAppointments();
   const { notes } = useSymptoms();
@@ -166,6 +169,7 @@ export default function DoctorDetailScreen() {
         <View
           style={[
             styles.card,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -199,6 +203,7 @@ export default function DoctorDetailScreen() {
         <View
           style={[
             styles.card,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -291,6 +296,7 @@ export default function DoctorDetailScreen() {
         <View
           style={[
             styles.card,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -454,6 +460,7 @@ export default function DoctorDetailScreen() {
             disabled={submitting || !selectedSlot}
             style={({ pressed }) => [
               styles.bookBtn,
+              ctaShadow,
               {
                 backgroundColor: colors.primary,
                 opacity: submitting || !selectedSlot || pressed ? 0.65 : 1,
@@ -487,9 +494,9 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   notFound: { fontSize: 16, fontWeight: '700' },
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: 18,
   },
   headerRow: {
     flexDirection: 'row',

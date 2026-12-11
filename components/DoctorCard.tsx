@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { formatXof } from '../lib/domain';
+import { getCardShadow, RADIUS } from '../lib/tokens';
 import type { Doctor } from '../lib/types';
 
 interface DoctorCardProps {
@@ -19,31 +20,50 @@ function getInitials(name: string): string {
 }
 
 export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const shadow = getCardShadow(isDark);
 
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
+        shadow,
         {
           backgroundColor: colors.surface,
           borderColor: colors.border,
-          opacity: pressed ? 0.92 : 1,
+          transform: [{ scale: pressed ? 0.988 : 1 }],
         },
       ]}
     >
       <View style={styles.row}>
-        <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
-          <Text style={styles.avatarText}>{getInitials(doctor.name)}</Text>
+        <View style={[styles.avatarHalo, { borderColor: `${doctor.avatar_color}33` }]}>
+          <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
+            <Text style={styles.avatarText}>{getInitials(doctor.name)}</Text>
+          </View>
         </View>
+
         <View style={styles.info}>
-          <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
-            {doctor.name}
-          </Text>
-          <Text style={[styles.specialty, { color: colors.primary }]}>
-            {doctor.specialty}
-          </Text>
+          <View style={styles.nameRow}>
+            <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
+              {doctor.name}
+            </Text>
+          </View>
+
+          <View style={styles.badgeRow}>
+            <View style={[styles.specialtyPill, { backgroundColor: colors.primarySoft }]}>
+              <Text style={[styles.specialty, { color: colors.primary }]}>
+                {doctor.specialty}
+              </Text>
+            </View>
+            <View style={[styles.slotsPill, { backgroundColor: colors.successSoft }]}>
+              <View style={[styles.dot, { backgroundColor: colors.success }]} />
+              <Text style={[styles.slotsText, { color: colors.success }]}>
+                {doctor.available_slots.length} slots
+              </Text>
+            </View>
+          </View>
+
           <View style={styles.metaRow}>
             <Ionicons name="location-outline" size={13} color={colors.textMuted} />
             <Text style={[styles.metaText, { color: colors.textMuted }]} numberOfLines={1}>
@@ -54,12 +74,18 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
       </View>
 
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
-        <Text style={[styles.feeLabel, { color: colors.textMuted }]}>
-          Consultation fee
-        </Text>
-        <Text style={[styles.fee, { color: colors.text }]}>
-          {formatXof(doctor.fee_xof)}
-        </Text>
+        <View>
+          <Text style={[styles.feeLabel, { color: colors.textMuted }]}>
+            Consultation fee
+          </Text>
+          <Text style={[styles.fee, { color: colors.text }]}>
+            {formatXof(doctor.fee_xof)}
+          </Text>
+        </View>
+        <View style={[styles.bookChip, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.bookChipText, { color: colors.primaryText }]}>Book</Text>
+          <Ionicons name="arrow-forward" size={14} color={colors.primaryText} />
+        </View>
       </View>
     </Pressable>
   );
@@ -67,15 +93,20 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 14,
-    marginBottom: 12,
+    padding: 16,
+    marginBottom: 14,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
+  },
+  avatarHalo: {
+    padding: 3,
+    borderRadius: 32,
+    borderWidth: 2,
   },
   avatar: {
     width: 52,
@@ -88,24 +119,58 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '800',
+    letterSpacing: 0.5,
   },
   info: {
     flex: 1,
-    gap: 2,
+    gap: 5,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   name: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  specialtyPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
   },
   specialty: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  slotsPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  slotsText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 2,
   },
   metaText: {
     fontSize: 12,
@@ -115,16 +180,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 12,
-    paddingTop: 10,
+    marginTop: 14,
+    paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   feeLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
   },
   fee: {
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  bookChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+  },
+  bookChipText: {
+    fontSize: 13,
     fontWeight: '800',
   },
 });

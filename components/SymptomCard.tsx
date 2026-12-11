@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { getSymptomPhotoPublicUrl } from '../lib/supabase';
+import { getCardShadow, RADIUS } from '../lib/tokens';
 import type { SymptomNote } from '../lib/types';
 import { SeverityBadge } from './SeverityBadge';
 
@@ -14,14 +15,26 @@ interface SymptomCardProps {
 }
 
 export function SymptomCard({ note, onEdit, onDelete }: SymptomCardProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const shadow = getCardShadow(isDark);
   const photoUrl = getSymptomPhotoPublicUrl(note.photo_path);
+
+  const severityAccent = {
+    mild: colors.success,
+    moderate: colors.warning,
+    severe: colors.danger,
+  }[note.severity];
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border },
+        shadow,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderLeftColor: severityAccent,
+        },
       ]}
     >
       <View style={styles.header}>
@@ -31,8 +44,8 @@ export function SymptomCard({ note, onEdit, onDelete }: SymptomCardProps) {
         <SeverityBadge severity={note.severity} />
       </View>
 
-      <View style={styles.metaRow}>
-        <Ionicons name="time-outline" size={13} color={colors.textMuted} />
+      <View style={[styles.durationPill, { backgroundColor: colors.surfaceAlt }]}>
+        <Ionicons name="time-outline" size={13} color={colors.primary} />
         <Text style={[styles.metaText, { color: colors.textMuted }]}>
           Duration: {note.duration}
         </Text>
@@ -53,14 +66,22 @@ export function SymptomCard({ note, onEdit, onDelete }: SymptomCardProps) {
       {onEdit || onDelete ? (
         <View style={[styles.actions, { borderTopColor: colors.border }]}>
           {onEdit ? (
-            <Pressable onPress={onEdit} style={styles.actionBtn} hitSlop={8}>
-              <Ionicons name="create-outline" size={16} color={colors.primary} />
+            <Pressable
+              onPress={onEdit}
+              style={[styles.actionBtn, { backgroundColor: colors.primarySoft }]}
+              hitSlop={8}
+            >
+              <Ionicons name="create-outline" size={15} color={colors.primary} />
               <Text style={[styles.actionText, { color: colors.primary }]}>Edit</Text>
             </Pressable>
           ) : null}
           {onDelete ? (
-            <Pressable onPress={onDelete} style={styles.actionBtn} hitSlop={8}>
-              <Ionicons name="trash-outline" size={16} color={colors.danger} />
+            <Pressable
+              onPress={onDelete}
+              style={[styles.actionBtn, { backgroundColor: colors.dangerSoft }]}
+              hitSlop={8}
+            >
+              <Ionicons name="trash-outline" size={15} color={colors.danger} />
               <Text style={[styles.actionText, { color: colors.danger }]}>Delete</Text>
             </Pressable>
           ) : null}
@@ -72,10 +93,11 @@ export function SymptomCard({ note, onEdit, onDelete }: SymptomCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 14,
-    marginBottom: 12,
+    borderLeftWidth: 4,
+    padding: 15,
+    marginBottom: 13,
   },
   header: {
     flexDirection: 'row',
@@ -86,45 +108,53 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
-  metaRow: {
+  durationPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 5,
-    marginTop: 6,
+    marginTop: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
   },
   metaText: {
     fontSize: 12,
     fontWeight: '600',
   },
   description: {
-    marginTop: 8,
-    fontSize: 13,
-    lineHeight: 19,
+    marginTop: 10,
+    fontSize: 13.5,
+    lineHeight: 20,
   },
   photo: {
-    marginTop: 10,
+    marginTop: 12,
     width: '100%',
-    height: 150,
-    borderRadius: 12,
+    height: 165,
+    borderRadius: RADIUS.md,
     borderWidth: StyleSheet.hairlineWidth,
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 18,
-    marginTop: 12,
-    paddingTop: 10,
+    gap: 10,
+    marginTop: 13,
+    paddingTop: 11,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
   },
   actionText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
   },
 });

@@ -20,6 +20,7 @@ export function SeverityBadge({ severity }: { severity: SymptomSeverity }) {
 
   return (
     <View style={[styles.badge, { backgroundColor: palette.bg }]}>
+      <View style={[styles.dot, { backgroundColor: palette.fg }]} />
       <Text style={[styles.label, { color: palette.fg }]}>{LABELS[severity]}</Text>
     </View>
   );
@@ -27,10 +28,18 @@ export function SeverityBadge({ severity }: { severity: SymptomSeverity }) {
 
 const styles = StyleSheet.create({
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 999,
     alignSelf: 'flex-start',
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   label: {
     fontSize: 11,

@@ -23,12 +23,14 @@ import { buildDeepLink } from '../../lib/domain';
 import { scheduleAppointmentReminder } from '../../lib/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
 import { SeverityBadge } from '../../components/SeverityBadge';
+import { getCardShadow, RADIUS } from '../../lib/tokens';
 import type { Appointment } from '../../lib/types';
 
 export default function AppointmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const cardShadow = getCardShadow(isDark);
   const { appointments, cancelAppointment, updateAppointmentStatus } = useAppointments();
 
   const fromContext = appointments.find((a) => a.id === id) ?? null;
@@ -170,6 +172,7 @@ export default function AppointmentDetailScreen() {
         <View
           style={[
             styles.card,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -216,6 +219,7 @@ export default function AppointmentDetailScreen() {
         <View
           style={[
             styles.card,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -412,9 +416,9 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   notFound: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: 18,
   },
   headerRow: {
     flexDirection: 'row',

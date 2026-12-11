@@ -14,10 +14,12 @@ import { useTheme } from '../../../context/ThemeContext';
 import { SeverityBadge } from '../../../components/SeverityBadge';
 import { StatusBadge } from '../../../components/StatusBadge';
 import { OfflineBanner } from '../../../components/OfflineBanner';
+import { getCardShadow, RADIUS } from '../../../lib/tokens';
 
 export default function DoctorPatientsNotesScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const cardShadow = getCardShadow(isDark);
   const { appointments, loading, isOffline, lastSyncedAt, refresh } = useAppointments();
 
   const withNotes = useMemo(
@@ -61,10 +63,11 @@ export default function DoctorPatientsNotesScreen() {
               onPress={() => router.push(`/appointment/${item.id}`)}
               style={({ pressed }) => [
                 styles.card,
+                cardShadow,
                 {
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
-                  opacity: pressed ? 0.92 : 1,
+                  transform: [{ scale: pressed ? 0.988 : 1 }],
                 },
               ]}
             >
@@ -142,10 +145,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 14,
-    marginBottom: 12,
+    padding: 16,
+    marginBottom: 14,
   },
   cardHeader: {
     flexDirection: 'row',

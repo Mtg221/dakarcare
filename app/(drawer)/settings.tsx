@@ -18,6 +18,7 @@ import {
   requestNotificationPermissions,
   sendTestRemotePush,
 } from '../../lib/notifications';
+import { getCardShadow, RADIUS } from '../../lib/tokens';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
     notificationsEnabled,
     setNotificationsEnabled,
   } = useTheme();
+  const cardShadow = getCardShadow(isDark);
   const { expoPushToken, pushStatus, pushMessage, registerPushToken } =
     usePushNotifications();
   const [testingPush, setTestingPush] = useState(false);
@@ -76,6 +78,7 @@ export default function SettingsScreen() {
       <View
         style={[
           styles.card,
+          cardShadow,
           { backgroundColor: colors.surface, borderColor: colors.border },
         ]}
       >
@@ -106,6 +109,7 @@ export default function SettingsScreen() {
       <View
         style={[
           styles.card,
+          cardShadow,
           { backgroundColor: colors.surface, borderColor: colors.border },
         ]}
       >
@@ -220,9 +224,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   card: {
-    borderRadius: 16,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: 18,
   },
   accountRow: {
     flexDirection: 'row',

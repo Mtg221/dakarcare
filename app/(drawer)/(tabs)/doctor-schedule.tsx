@@ -13,13 +13,15 @@ import { useAuth } from '../../../context/AuthContext';
 import { useAppointments } from '../../../context/AppointmentsContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { groupDoctorAppointments } from '../../../lib/domain';
+import { getElevatedShadow, RADIUS } from '../../../lib/tokens';
 import { AppointmentCard } from '../../../components/AppointmentCard';
 import { OfflineBanner } from '../../../components/OfflineBanner';
 
 export default function DoctorScheduleScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const heroShadow = getElevatedShadow(isDark);
   const { appointments, loading, isOffline, lastSyncedAt, refresh } = useAppointments();
 
   const sections = useMemo(
@@ -34,46 +36,35 @@ export default function DoctorScheduleScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.headerBlock}>
-        <Text style={[styles.greeting, { color: colors.text }]}>
-          {user?.full_name ?? 'Doctor Schedule'}
-        </Text>
-        <Text style={[styles.subGreeting, { color: colors.textMuted }]}>
-          Review incoming requests, symptom notes, and consultations
-        </Text>
+        <View
+          style={[
+            styles.heroCard,
+            heroShadow,
+            { backgroundColor: colors.primary },
+          ]}
+        >
+          <View style={styles.heroDecorCircle} />
+          <Text style={styles.heroEyebrow}>DOCTOR PORTAL</Text>
+          <Text style={styles.greeting}>
+            {user?.full_name ?? 'Doctor Schedule'}
+          </Text>
+          <Text style={styles.subGreeting}>
+            Review incoming requests, patient symptom notes, and consultations
+          </Text>
 
-        <View style={styles.statsRow}>
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.warningSoft, borderColor: colors.border },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: colors.warning }]}>
-              {pendingCount}
-            </Text>
-            <Text style={[styles.statLabel, { color: colors.warning }]}>Pending</Text>
-          </View>
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.infoSoft, borderColor: colors.border },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: colors.info }]}>
-              {confirmedCount}
-            </Text>
-            <Text style={[styles.statLabel, { color: colors.info }]}>Confirmed</Text>
-          </View>
-          <View
-            style={[
-              styles.statCard,
-              { backgroundColor: colors.successSoft, borderColor: colors.border },
-            ]}
-          >
-            <Text style={[styles.statNum, { color: colors.success }]}>
-              {completedCount}
-            </Text>
-            <Text style={[styles.statLabel, { color: colors.success }]}>Completed</Text>
+          <View style={styles.statsRow}>
+            <View style={styles.statCard}>
+              <Text style={styles.statNum}>{pendingCount}</Text>
+              <Text style={styles.statLabel}>Pending</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statNum}>{confirmedCount}</Text>
+              <Text style={styles.statLabel}>Confirmed</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statNum}>{completedCount}</Text>
+              <Text style={styles.statLabel}>Completed</Text>
+            </View>
           </View>
         </View>
       </View>
@@ -135,23 +126,59 @@ const styles = StyleSheet.create({
   headerBlock: {
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 6,
+    paddingBottom: 4,
     width: '100%',
     maxWidth: 760,
     alignSelf: 'center',
   },
-  greeting: { fontSize: 21, fontWeight: '800' },
-  subGreeting: { fontSize: 13, marginTop: 2, marginBottom: 12 },
+  heroCard: {
+    borderRadius: RADIUS.xl,
+    padding: 18,
+    overflow: 'hidden',
+  },
+  heroDecorCircle: {
+    position: 'absolute',
+    right: -28,
+    top: -28,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  heroEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    color: 'rgba(255,255,255,0.8)',
+  },
+  greeting: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginTop: 2,
+    letterSpacing: -0.3,
+  },
+  subGreeting: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.9)',
+    marginTop: 3,
+    marginBottom: 14,
+  },
   statsRow: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 14,
+    paddingVertical: 11,
+    borderRadius: RADIUS.md,
     alignItems: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255,255,255,0.16)',
   },
-  statNum: { fontSize: 20, fontWeight: '800' },
-  statLabel: { fontSize: 11, fontWeight: '700', marginTop: 2 },
+  statNum: { fontSize: 21, fontWeight: '800', color: '#FFFFFF' },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 2,
+    color: 'rgba(255,255,255,0.88)',
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   listContent: {
     padding: 16,
@@ -165,9 +192,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: 0.7,
     marginTop: 8,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   emptyBox: { alignItems: 'center', paddingVertical: 52, gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: '700' },

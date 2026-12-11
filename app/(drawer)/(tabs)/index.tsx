@@ -13,16 +13,21 @@ import {
 import { Redirect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../context/AuthContext';
+import { useAppointments } from '../../../context/AppointmentsContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { useDoctors } from '../../../hooks/useDoctors';
 import { SPECIALTIES } from '../../../lib/config';
+import { getCardShadow, getElevatedShadow, RADIUS } from '../../../lib/tokens';
 import { DoctorCard } from '../../../components/DoctorCard';
 import { OfflineBanner } from '../../../components/OfflineBanner';
 
 export default function DoctorsTabScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { colors } = useTheme();
+  const { appointments } = useAppointments();
+  const { colors, isDark } = useTheme();
+  const cardShadow = getCardShadow(isDark);
+  const heroShadow = getElevatedShadow(isDark);
   const {
     filteredDoctors,
     query,
@@ -40,23 +45,60 @@ export default function DoctorsTabScreen() {
     return <Redirect href="/(drawer)/(tabs)/doctor-schedule" />;
   }
 
+  const upcomingCount = appointments.filter(
+    (a) => a.status === 'pending' || a.status === 'confirmed'
+  ).length;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.topSection}>
-        <Text style={[styles.greeting, { color: colors.text }]}>
-          Hello, {user?.full_name.split(' ')[0] ?? 'Patient'}
-        </Text>
-        <Text style={[styles.subGreeting, { color: colors.textMuted }]}>
-          Find a doctor in Dakar and book a teleconsultation
-        </Text>
+        <View
+          style={[
+            styles.heroCard,
+            heroShadow,
+            { backgroundColor: colors.primary },
+          ]}
+        >
+          <View style={styles.heroDecorCircle} />
+          <View style={styles.heroTopRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroEyebrow}>WELCOME BACK</Text>
+              <Text style={styles.heroTitle}>
+                Hello, {user?.full_name.split(' ')[0] ?? 'Patient'}
+              </Text>
+              <Text style={styles.heroSub}>
+                Book a verified Dakar specialist or log symptoms before your visit.
+              </Text>
+            </View>
+          </View>
+          <View style={styles.heroActions}>
+            <Pressable
+              onPress={() => router.push('/(drawer)/(tabs)/bookings')}
+              style={styles.heroPill}
+            >
+              <Ionicons name="calendar-outline" size={14} color="#FFFFFF" />
+              <Text style={styles.heroPillText}>
+                {upcomingCount} Upcoming {upcomingCount === 1 ? 'Visit' : 'Visits'}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/(drawer)/(tabs)/symptoms')}
+              style={styles.heroPill}
+            >
+              <Ionicons name="add-circle-outline" size={14} color="#FFFFFF" />
+              <Text style={styles.heroPillText}>Log Symptom</Text>
+            </Pressable>
+          </View>
+        </View>
 
         <View
           style={[
             styles.searchBox,
+            cardShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
-          <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+          <Ionicons name="search-outline" size={18} color={colors.primary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -174,27 +216,76 @@ const styles = StyleSheet.create({
   topSection: {
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 6,
+    paddingBottom: 4,
     width: '100%',
     maxWidth: 760,
     alignSelf: 'center',
   },
-  greeting: {
-    fontSize: 22,
-    fontWeight: '800',
+  heroCard: {
+    borderRadius: RADIUS.xl,
+    padding: 18,
+    marginBottom: 14,
+    overflow: 'hidden',
   },
-  subGreeting: {
-    fontSize: 13,
+  heroDecorCircle: {
+    position: 'absolute',
+    right: -28,
+    top: -28,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    color: 'rgba(255,255,255,0.8)',
+  },
+  heroTitle: {
+    fontSize: 23,
+    fontWeight: '800',
+    color: '#FFFFFF',
     marginTop: 2,
-    marginBottom: 12,
+    letterSpacing: -0.4,
+  },
+  heroSub: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255,255,255,0.9)',
+    marginTop: 4,
+  },
+  heroActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 14,
+  },
+  heroPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  heroPillText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 14,
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: RADIUS.md,
     borderWidth: 1,
   },
   searchInput: {
@@ -208,17 +299,17 @@ const styles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingBottom: 28,
     width: '100%',
     maxWidth: 760,
     alignSelf: 'center',
@@ -233,7 +324,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     borderWidth: 1,
     marginBottom: 12,
   },
