@@ -186,19 +186,13 @@ export default function DoctorDetailScreen() {
 
           <Text style={[styles.bio, { color: colors.textMuted }]}>{doctor.bio}</Text>
 
-          <View style={[styles.statsRow, { borderTopColor: colors.border }]}>
-            <View style={styles.statItem}>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Fee</Text>
-              <Text style={[styles.statValue, { color: colors.text }]}>
-                {formatXof(doctor.fee_xof)}
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Experience</Text>
-              <Text style={[styles.statValue, { color: colors.text }]}>
-                {doctor.experience_years} yrs
-              </Text>
-            </View>
+          <View style={[styles.feeRow, { borderTopColor: colors.border }]}>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+              Consultation Fee
+            </Text>
+            <Text style={[styles.statValue, { color: colors.text }]}>
+              {formatXof(doctor.fee_xof)}
+            </Text>
           </View>
         </View>
 
@@ -514,16 +508,16 @@ const styles = StyleSheet.create({
   specialty: { fontSize: 14, fontWeight: '700' },
   clinic: { fontSize: 12 },
   bio: { marginTop: 12, fontSize: 13, lineHeight: 20 },
-  statsRow: {
+  feeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  statItem: { alignItems: 'center', flex: 1 },
-  statLabel: { fontSize: 11, fontWeight: '600' },
-  statValue: { fontSize: 14, fontWeight: '800', marginTop: 2 },
+  statLabel: { fontSize: 13, fontWeight: '600' },
+  statValue: { fontSize: 15, fontWeight: '800' },
   sectionTitle: { fontSize: 15, fontWeight: '800', marginBottom: 10 },
   modeRow: { flexDirection: 'row', gap: 10 },
   modeBtn: {

@@ -54,12 +54,9 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
       </View>
 
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
-        <View style={styles.expRow}>
-          <Ionicons name="briefcase-outline" size={14} color={colors.textMuted} />
-          <Text style={[styles.expText, { color: colors.textMuted }]}>
-            {doctor.experience_years} yrs experience
-          </Text>
-        </View>
+        <Text style={[styles.feeLabel, { color: colors.textMuted }]}>
+          Consultation fee
+        </Text>
         <Text style={[styles.fee, { color: colors.text }]}>
           {formatXof(doctor.fee_xof)}
         </Text>
@@ -122,12 +119,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  expRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  expText: {
+  feeLabel: {
     fontSize: 12,
     fontWeight: '600',
   },
