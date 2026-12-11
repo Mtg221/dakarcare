@@ -54,13 +54,10 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
       </View>
 
       <View style={[styles.footer, { borderTopColor: colors.border }]}>
-        <View style={styles.ratingRow}>
-          <Ionicons name="star" size={14} color="#F59E0B" />
-          <Text style={[styles.ratingText, { color: colors.text }]}>
-            {Number(doctor.rating).toFixed(1)}
-          </Text>
+        <View style={styles.expRow}>
+          <Ionicons name="briefcase-outline" size={14} color={colors.textMuted} />
           <Text style={[styles.expText, { color: colors.textMuted }]}>
-            · {doctor.experience_years} yrs exp
+            {doctor.experience_years} yrs experience
           </Text>
         </View>
         <Text style={[styles.fee, { color: colors.text }]}>
@@ -125,17 +122,14 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  ratingRow: {
+  expRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  ratingText: {
-    fontSize: 13,
-    fontWeight: '700',
+    gap: 5,
   },
   expText: {
     fontSize: 12,
+    fontWeight: '600',
   },
   fee: {
     fontSize: 14,

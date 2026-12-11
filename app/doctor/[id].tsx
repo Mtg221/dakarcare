@@ -194,12 +194,6 @@ export default function DoctorDetailScreen() {
               </Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Rating</Text>
-              <Text style={[styles.statValue, { color: colors.text }]}>
-                ★ {Number(doctor.rating).toFixed(1)}
-              </Text>
-            </View>
-            <View style={styles.statItem}>
               <Text style={[styles.statLabel, { color: colors.textMuted }]}>Experience</Text>
               <Text style={[styles.statValue, { color: colors.text }]}>
                 {doctor.experience_years} yrs
