@@ -1,10 +1,23 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { requestNotificationPermissions } from '../../lib/notifications';
+import { usePushNotifications } from '../../hooks/usePushNotifications';
+import {
+  requestNotificationPermissions,
+  sendTestRemotePush,
+} from '../../lib/notifications';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -16,12 +29,38 @@ export default function SettingsScreen() {
     notificationsEnabled,
     setNotificationsEnabled,
   } = useTheme();
+  const { expoPushToken, pushStatus, pushMessage, registerPushToken } =
+    usePushNotifications();
+  const [testingPush, setTestingPush] = useState(false);
 
   const handleToggleNotifications = async (next: boolean) => {
     if (next) {
       await requestNotificationPermissions();
     }
     setNotificationsEnabled(next);
+    if (next) {
+      await registerPushToken();
+    }
+  };
+
+  const handleTestRemotePush = async () => {
+    setTestingPush(true);
+    const res = await sendTestRemotePush({
+      title: 'DakarCare Remote Push',
+      body: `Hello ${user?.full_name ?? 'User'}! Remote push via Supabase Edge Function works.`,
+    });
+    setTestingPush(false);
+    if (res.delivered) {
+      Alert.alert(
+        'Remote push sent',
+        'Dispatched via Supabase Edge Function → Expo Push Service.'
+      );
+    } else {
+      Alert.alert(
+        'Remote push status',
+        res.reason ?? 'Register on a physical device first to receive remote pushes.'
+      );
+    }
   };
 
   const handleSignOut = async () => {
@@ -98,10 +137,10 @@ export default function SettingsScreen() {
             <Ionicons name="notifications-outline" size={20} color={colors.primary} />
             <View>
               <Text style={[styles.rowTitle, { color: colors.text }]}>
-                Appointment Reminders
+                Remote Push Notifications
               </Text>
               <Text style={[styles.rowSub, { color: colors.textMuted }]}>
-                Local notifications via expo-notifications
+                Expo Push Service via Supabase Edge Function
               </Text>
             </View>
           </View>
@@ -110,6 +149,44 @@ export default function SettingsScreen() {
             onValueChange={handleToggleNotifications}
             trackColor={{ false: colors.border, true: colors.primary }}
           />
+        </View>
+
+        <View
+          style={[
+            styles.pushBox,
+            { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.pushStatus, { color: colors.text }]}>
+            Status: {pushStatus === 'registered' ? 'Registered' : pushMessage}
+          </Text>
+          {expoPushToken ? (
+            <Text
+              style={[styles.pushToken, { color: colors.textMuted }]}
+              numberOfLines={1}
+            >
+              {expoPushToken}
+            </Text>
+          ) : null}
+          <Pressable
+            onPress={handleTestRemotePush}
+            disabled={testingPush}
+            style={[
+              styles.testPushBtn,
+              { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+            ]}
+          >
+            {testingPush ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <>
+                <Ionicons name="paper-plane-outline" size={15} color={colors.primary} />
+                <Text style={[styles.testPushText, { color: colors.primary }]}>
+                  Send Test Remote Push
+                </Text>
+              </>
+            )}
+          </Pressable>
         </View>
       </View>
 
@@ -217,6 +294,34 @@ const styles = StyleSheet.create({
   },
   signOutText: {
     fontSize: 15,
+    fontWeight: '700',
+  },
+  pushBox: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 8,
+  },
+  pushStatus: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  pushToken: {
+    fontSize: 11,
+  },
+  testPushBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginTop: 2,
+  },
+  testPushText: {
+    fontSize: 13,
     fontWeight: '700',
   },
 });

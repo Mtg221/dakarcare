@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { loadCache, saveCache } from '../lib/cache';
 import { STORAGE_KEYS } from '../lib/config';
 import { isDoubleBookingError } from '../lib/domain';
+import { sendRemoteAppointmentPush } from '../lib/notifications';
 import type {
   Appointment,
   AppointmentStatus,
@@ -220,6 +221,11 @@ export function AppointmentsProvider({ children }: { children: React.ReactNode }
 
         const appointment = data as Appointment;
         dispatch({ type: 'UPSERT_APPOINTMENT', appointment });
+        sendRemoteAppointmentPush({
+          appointmentId: appointment.id,
+          title: 'New Appointment Request',
+          body: `${appointment.patient_name} requested ${appointment.slot} (${appointment.mode.toUpperCase()}).`,
+        }).catch(() => {});
         return { appointment, error: null };
       } catch (err) {
         if (isDoubleBookingError(err)) {
@@ -285,7 +291,13 @@ export function AppointmentsProvider({ children }: { children: React.ReactNode }
           .single();
 
         if (error || !data) throw error ?? new Error('Could not update appointment.');
-        dispatch({ type: 'UPSERT_APPOINTMENT', appointment: data as Appointment });
+        const updated = data as Appointment;
+        dispatch({ type: 'UPSERT_APPOINTMENT', appointment: updated });
+        sendRemoteAppointmentPush({
+          appointmentId: updated.id,
+          title: `Appointment ${status.charAt(0).toUpperCase()}${status.slice(1)}`,
+          body: `${updated.doctor_name} marked your ${updated.slot} visit as ${status}.`,
+        }).catch(() => {});
         return { error: null };
       } catch (err) {
         return {

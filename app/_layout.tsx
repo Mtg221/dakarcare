@@ -9,6 +9,7 @@ import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
 import { SymptomsProvider } from '../context/SymptomsContext';
 import { AppointmentsProvider } from '../context/AppointmentsContext';
+import { usePushNotifications } from '../hooks/usePushNotifications';
 
 LogBox.ignoreLogs([
   '[Reanimated] Dependencies should only be used on the web and are always ignored on native.',
@@ -17,6 +18,7 @@ LogBox.ignoreLogs([
 function RootNavigation() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
+  usePushNotifications();
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
