@@ -21,15 +21,16 @@ export default function TabsLayout() {
           height: 64,
         },
         tabBarItemStyle: {
-          paddingVertical: 6,
+          paddingVertical: 2,
           justifyContent: 'center',
         },
         tabBarIconStyle: {
-          marginBottom: 2,
+          marginBottom: 0,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          lineHeight: 14,
+          lineHeight: 16,
+          paddingBottom: 2,
           fontWeight: '600',
         },
       }}
