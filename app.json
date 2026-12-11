@@ -23,8 +23,9 @@
         "backgroundColor": "#0F172A"
       },
       "permissions": [
-        "CAMERA",
-        "POST_NOTIFICATIONS"
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -44,7 +45,11 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "c5a3f70d-3c46-4fa5-a6d3-1d0cfce7c8e4"
       }
-    }
+    },
+    "owner": "mtg221"
   }
 }
