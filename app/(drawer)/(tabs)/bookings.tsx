@@ -91,7 +91,13 @@ export default function PatientBookingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  listContent: { padding: 16, paddingBottom: 28 },
+  listContent: {
+    padding: 16,
+    paddingBottom: 28,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   sectionHeader: {
     fontSize: 12,
     fontWeight: '800',

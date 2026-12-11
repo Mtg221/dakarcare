@@ -99,11 +99,11 @@ export default function LoginScreen() {
               ]}
             >
               <Ionicons name="person-outline" size={16} color={colors.primary} />
-              <View>
-                <Text style={[styles.pillTitle, { color: colors.text }]}>
+              <View style={styles.pillTextWrap}>
+                <Text style={[styles.pillTitle, { color: colors.text }]} numberOfLines={1}>
                   Demo Patient
                 </Text>
-                <Text style={[styles.pillSub, { color: colors.textMuted }]}>
+                <Text style={[styles.pillSub, { color: colors.textMuted }]} numberOfLines={1}>
                   {DEMO_ACCOUNTS.patient.name}
                 </Text>
               </View>
@@ -126,11 +126,11 @@ export default function LoginScreen() {
               ]}
             >
               <Ionicons name="medical-outline" size={16} color={colors.primary} />
-              <View>
-                <Text style={[styles.pillTitle, { color: colors.text }]}>
+              <View style={styles.pillTextWrap}>
+                <Text style={[styles.pillTitle, { color: colors.text }]} numberOfLines={1}>
                   Demo Doctor
                 </Text>
-                <Text style={[styles.pillSub, { color: colors.textMuted }]}>
+                <Text style={[styles.pillSub, { color: colors.textMuted }]} numberOfLines={1}>
                   {DEMO_ACCOUNTS.doctor.name}
                 </Text>
               </View>
@@ -214,6 +214,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: 20,
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
   },
   brandHeader: {
     alignItems: 'center',
@@ -257,9 +260,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1.5,
+  },
+  pillTextWrap: {
+    flex: 1,
+    flexShrink: 1,
   },
   pillTitle: {
     fontSize: 12,

@@ -163,8 +163,8 @@ export default function SymptomsTabScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.topBar}>
-        <View>
+      <View style={[styles.topBar, styles.centered]}>
+        <View style={styles.headingWrap}>
           <Text style={[styles.heading, { color: colors.text }]}>Symptom Journal</Text>
           <Text style={[styles.subHeading, { color: colors.textMuted }]}>
             Log symptoms to share with your doctor during booking
@@ -396,6 +396,11 @@ export default function SymptomsTabScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  centered: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -403,20 +408,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 10,
-    gap: 10,
+    gap: 12,
+  },
+  headingWrap: {
+    flex: 1,
+    flexShrink: 1,
   },
   heading: { fontSize: 20, fontWeight: '800' },
-  subHeading: { fontSize: 12, marginTop: 2 },
+  subHeading: { fontSize: 12, marginTop: 2, lineHeight: 16 },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 12,
   },
   addBtnText: { fontSize: 13, fontWeight: '700' },
-  listContent: { padding: 16, paddingTop: 6, paddingBottom: 28 },
+  listContent: {
+    padding: 16,
+    paddingTop: 6,
+    paddingBottom: 28,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   emptyBox: { alignItems: 'center', paddingVertical: 56, gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: '700' },
   emptySub: { fontSize: 13, textAlign: 'center', maxWidth: 260 },
@@ -432,7 +449,14 @@ const styles = StyleSheet.create({
   modalCancel: { fontSize: 15, fontWeight: '600' },
   modalTitle: { fontSize: 16, fontWeight: '800' },
   modalSave: { fontSize: 15, fontWeight: '800' },
-  modalBody: { padding: 16, gap: 6, paddingBottom: 40 },
+  modalBody: {
+    padding: 16,
+    gap: 6,
+    paddingBottom: 40,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+  },
   label: { fontSize: 12, fontWeight: '700', marginTop: 10, marginBottom: 4 },
   input: {
     borderWidth: 1,

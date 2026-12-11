@@ -175,6 +175,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   greeting: {
     fontSize: 22,
@@ -216,6 +219,9 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 16,
     paddingBottom: 24,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   center: {
     flex: 1,

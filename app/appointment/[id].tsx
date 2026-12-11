@@ -401,7 +401,14 @@ export default function AppointmentDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, gap: 14, paddingBottom: 36 },
+  content: {
+    padding: 16,
+    gap: 14,
+    paddingBottom: 36,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   notFound: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   card: {

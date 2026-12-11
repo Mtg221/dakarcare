@@ -116,7 +116,7 @@ export default function SettingsScreen() {
         <View style={styles.row}>
           <View style={styles.rowLabel}>
             <Ionicons name="moon-outline" size={20} color={colors.primary} />
-            <View>
+            <View style={styles.rowTextWrap}>
               <Text style={[styles.rowTitle, { color: colors.text }]}>Dark Mode</Text>
               <Text style={[styles.rowSub, { color: colors.textMuted }]}>
                 Saved locally with AsyncStorage
@@ -135,7 +135,7 @@ export default function SettingsScreen() {
         <View style={styles.row}>
           <View style={styles.rowLabel}>
             <Ionicons name="notifications-outline" size={20} color={colors.primary} />
-            <View>
+            <View style={styles.rowTextWrap}>
               <Text style={[styles.rowTitle, { color: colors.text }]}>
                 Remote Push Notifications
               </Text>
@@ -212,7 +212,13 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, gap: 16 },
+  content: {
+    padding: 16,
+    gap: 16,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
   card: {
     borderRadius: 16,
     borderWidth: 1,
@@ -267,9 +273,14 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     flex: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  rowTextWrap: {
+    flex: 1,
+    flexShrink: 1,
   },
   rowTitle: {
     fontSize: 15,
@@ -277,7 +288,8 @@ const styles = StyleSheet.create({
   },
   rowSub: {
     fontSize: 12,
-    marginTop: 1,
+    lineHeight: 16,
+    marginTop: 2,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

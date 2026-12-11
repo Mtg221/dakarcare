@@ -488,7 +488,14 @@ export default function DoctorDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, gap: 14, paddingBottom: 36 },
+  content: {
+    padding: 16,
+    gap: 14,
+    paddingBottom: 36,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   notFound: { fontSize: 16, fontWeight: '700' },
   card: {
@@ -536,13 +543,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   modeText: { fontSize: 14, fontWeight: '700' },
-  slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   slotChip: {
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
-    minWidth: '47%',
+    flexBasis: '48%',
+    flexGrow: 1,
     alignItems: 'center',
   },
   slotText: { fontSize: 13, fontWeight: '700' },
