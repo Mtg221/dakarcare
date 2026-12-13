@@ -20,6 +20,7 @@ export interface Doctor {
   experience_years: number;
   bio: string;
   avatar_color: string;
+  avatar_url?: string | null;
   available_slots: string[];
 }
 

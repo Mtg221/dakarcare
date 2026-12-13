@@ -221,11 +221,7 @@ export function AppointmentsProvider({ children }: { children: React.ReactNode }
 
         const appointment = data as Appointment;
         dispatch({ type: 'UPSERT_APPOINTMENT', appointment });
-        sendRemoteAppointmentPush({
-          appointmentId: appointment.id,
-          title: 'New Appointment Request',
-          body: `${appointment.patient_name} requested ${appointment.slot} (${appointment.mode.toUpperCase()}).`,
-        }).catch(() => {});
+        sendRemoteAppointmentPush(appointment.id).catch(() => {});
         return { appointment, error: null };
       } catch (err) {
         if (isDoubleBookingError(err)) {
@@ -293,11 +289,7 @@ export function AppointmentsProvider({ children }: { children: React.ReactNode }
         if (error || !data) throw error ?? new Error('Could not update appointment.');
         const updated = data as Appointment;
         dispatch({ type: 'UPSERT_APPOINTMENT', appointment: updated });
-        sendRemoteAppointmentPush({
-          appointmentId: updated.id,
-          title: `Appointment ${status.charAt(0).toUpperCase()}${status.slice(1)}`,
-          body: `${updated.doctor_name} marked your ${updated.slot} visit as ${status}.`,
-        }).catch(() => {});
+        sendRemoteAppointmentPush(updated.id).catch(() => {});
         return { error: null };
       } catch (err) {
         return {

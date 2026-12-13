@@ -11,12 +11,14 @@ import {
   View,
 } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../context/AuthContext';
 import { useAppointments } from '../../../context/AppointmentsContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { useDoctors } from '../../../hooks/useDoctors';
 import { SPECIALTIES } from '../../../lib/config';
+import { TELEMEDICINE_HERO } from '../../../lib/assets';
 import { getCardShadow, getElevatedShadow, RADIUS } from '../../../lib/tokens';
 import { DoctorCard } from '../../../components/DoctorCard';
 import { OfflineBanner } from '../../../components/OfflineBanner';
@@ -63,7 +65,12 @@ export default function DoctorsTabScreen() {
             { backgroundColor: colors.primary },
           ]}
         >
-          <View style={styles.heroDecorCircle} />
+          <Image
+            source={TELEMEDICINE_HERO}
+            style={styles.heroBgImage}
+            contentFit="cover"
+          />
+          <View style={styles.heroOverlay} />
           <View style={styles.heroTopRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.heroEyebrow}>WELCOME BACK</Text>
@@ -231,14 +238,21 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     overflow: 'hidden',
   },
-  heroDecorCircle: {
+  heroBgImage: {
     position: 'absolute',
-    right: -28,
-    top: -28,
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    opacity: 0.32,
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(6, 56, 66, 0.45)',
   },
   heroTopRow: {
     flexDirection: 'row',

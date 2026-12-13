@@ -11,19 +11,23 @@ const corsHeaders = {
 interface PushRequestBody {
   mode: "test" | "appointment";
   appointmentId?: string;
-  title: string;
-  body: string;
 }
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -51,33 +55,30 @@ Deno.serve(async (req: Request) => {
     }
 
     const payload = (await req.json()) as PushRequestBody;
-    if (!payload.title || !payload.body) {
-      return new Response(JSON.stringify({ error: "title and body are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     let recipientUserId: string | null = null;
+    let title = "DakarCare Notification";
+    let body = "You have a new update in DakarCare.";
 
     if (payload.mode === "test") {
       recipientUserId = user.id;
-    } else if (payload.mode === "appointment" && payload.appointmentId) {
-      const { data: appt, error: apptErr } = await adminClient
+      title = "DakarCare Remote Push";
+      body = "Remote push notifications via Supabase Edge Function are active.";
+    } else if (payload.mode === "appointment" && typeof payload.appointmentId === "string") {
+      const { data: appt } = await adminClient
         .from("appointments")
-        .select("id, patient_id, doctor_id")
+        .select("id, patient_id, doctor_id, doctor_name, patient_name, slot, mode, status")
         .eq("id", payload.appointmentId)
-        .single();
+        .maybeSingle();
 
-      if (apptErr || !appt) {
-        return new Response(JSON.stringify({ error: "Appointment not found" }), {
-          status: 404,
+      // Return uniform 403 for missing or unauthorized appointments (no ID oracle)
+      if (!appt) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
       if (appt.patient_id === user.id) {
-        // Patient triggered -> notify assigned doctor user
         const { data: docProfile } = await adminClient
           .from("profiles")
           .select("id")
@@ -85,8 +86,13 @@ Deno.serve(async (req: Request) => {
           .eq("doctor_id", appt.doctor_id)
           .maybeSingle();
         recipientUserId = docProfile?.id ?? null;
+        title = appt.status === "cancelled"
+          ? "Appointment Cancelled"
+          : "New Appointment Request";
+        body = appt.status === "cancelled"
+          ? `${appt.patient_name} cancelled the ${appt.slot} consultation.`
+          : `${appt.patient_name} requested a ${appt.mode} visit for ${appt.slot}.`;
       } else {
-        // Verify caller is the assigned doctor
         const { data: callerProfile } = await adminClient
           .from("profiles")
           .select("role, doctor_id")
@@ -103,9 +109,12 @@ Deno.serve(async (req: Request) => {
           });
         }
         recipientUserId = appt.patient_id;
+        const statusLabel = appt.status.charAt(0).toUpperCase() + appt.status.slice(1);
+        title = `Appointment ${statusLabel}`;
+        body = `${appt.doctor_name} updated your ${appt.slot} visit to ${appt.status}.`;
       }
     } else {
-      return new Response(JSON.stringify({ error: "Invalid push mode" }), {
+      return new Response(JSON.stringify({ error: "Invalid push request" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -113,14 +122,8 @@ Deno.serve(async (req: Request) => {
 
     if (!recipientUserId) {
       return new Response(
-        JSON.stringify({
-          delivered: false,
-          reason: "No registered user account for recipient.",
-        }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        JSON.stringify({ delivered: false, reason: "No recipient account registered." }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -136,10 +139,7 @@ Deno.serve(async (req: Request) => {
           delivered: false,
           reason: "Recipient has no registered Expo push token yet.",
         }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -152,37 +152,22 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         to: tokenRow.token,
-        title: payload.title,
-        body: payload.body,
+        title,
+        body,
         sound: "default",
         channelId: "default",
-        data: payload.appointmentId
-          ? { appointmentId: payload.appointmentId }
-          : {},
+        data: payload.appointmentId ? { appointmentId: payload.appointmentId } : {},
       }),
     });
 
-    const expoBody = await expoRes.json();
-
     return new Response(
-      JSON.stringify({
-        delivered: expoRes.ok,
-        expoResponse: expoBody,
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      JSON.stringify({ delivered: expoRes.ok }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err) {
+  } catch {
     return new Response(
-      JSON.stringify({
-        error: err instanceof Error ? err.message : "Unexpected error",
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      JSON.stringify({ error: "Unable to dispatch notification." }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

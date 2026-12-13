@@ -19,7 +19,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useSymptoms } from '../../../context/SymptomsContext';
 import { useTheme } from '../../../context/ThemeContext';
-import { getSymptomPhotoPublicUrl } from '../../../lib/supabase';
+import { getSignedSymptomPhotoUrl } from '../../../lib/supabase';
 import { SymptomCard } from '../../../components/SymptomCard';
 import { OfflineBanner } from '../../../components/OfflineBanner';
 import type { SymptomNote, SymptomSeverity } from '../../../lib/types';
@@ -67,9 +67,12 @@ export default function SymptomsTabScreen() {
     setDuration(note.duration);
     setDescription(note.description);
     setLocalPhotoUri(null);
-    setExistingPhotoUrl(getSymptomPhotoPublicUrl(note.photo_path));
+    setExistingPhotoUrl(null);
     setRemovePhoto(false);
     setModalVisible(true);
+    if (note.photo_path) {
+      getSignedSymptomPhotoUrl(note.photo_path).then((url) => setExistingPhotoUrl(url));
+    }
   };
 
   const pickPhoto = async (source: 'library' | 'camera') => {

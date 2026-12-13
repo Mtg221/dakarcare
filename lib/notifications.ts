@@ -118,18 +118,14 @@ export async function registerForRemotePushNotifications(
   }
 }
 
-export async function sendRemoteAppointmentPush(params: {
-  appointmentId: string;
-  title: string;
-  body: string;
-}): Promise<{ delivered: boolean; reason?: string }> {
+export async function sendRemoteAppointmentPush(
+  appointmentId: string
+): Promise<{ delivered: boolean; reason?: string }> {
   try {
     const { data, error } = await supabase.functions.invoke('send-push-notification', {
       body: {
         mode: 'appointment',
-        appointmentId: params.appointmentId,
-        title: params.title,
-        body: params.body,
+        appointmentId,
       },
     });
     if (error) return { delivered: false, reason: error.message };
@@ -145,16 +141,14 @@ export async function sendRemoteAppointmentPush(params: {
   }
 }
 
-export async function sendTestRemotePush(params: {
-  title: string;
-  body: string;
-}): Promise<{ delivered: boolean; reason?: string }> {
+export async function sendTestRemotePush(): Promise<{
+  delivered: boolean;
+  reason?: string;
+}> {
   try {
     const { data, error } = await supabase.functions.invoke('send-push-notification', {
       body: {
         mode: 'test',
-        title: params.title,
-        body: params.body,
       },
     });
     if (error) return { delivered: false, reason: error.message };

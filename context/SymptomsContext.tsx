@@ -196,7 +196,8 @@ export function SymptomsProvider({ children }: { children: React.ReactNode }) {
       if (!user) return { note: null, error: 'You must be signed in.' };
       try {
         const existing = state.notes.find((n) => n.id === id);
-        let photoPath: string | null = existing?.photo_path ?? null;
+        const previousPhotoPath = existing?.photo_path ?? null;
+        let photoPath: string | null = previousPhotoPath;
 
         if (input.removePhoto) {
           photoPath = null;
@@ -222,6 +223,14 @@ export function SymptomsProvider({ children }: { children: React.ReactNode }) {
 
         if (error || !data) throw error ?? new Error('Could not update symptom note.');
 
+        // Delete superseded or removed photo object from private storage
+        if (previousPhotoPath && previousPhotoPath !== photoPath) {
+          supabase.storage
+            .from(SYMPTOM_PHOTOS_BUCKET)
+            .remove([previousPhotoPath])
+            .catch(() => {});
+        }
+
         const note = data as SymptomNote;
         dispatch({ type: 'UPSERT_NOTE', note });
         return { note, error: null };
@@ -239,6 +248,7 @@ export function SymptomsProvider({ children }: { children: React.ReactNode }) {
     async (id: string): Promise<{ error: string | null }> => {
       if (!user) return { error: 'You must be signed in.' };
       try {
+        const existing = state.notes.find((n) => n.id === id);
         const { error } = await supabase
           .from('symptom_notes')
           .delete()
@@ -246,6 +256,12 @@ export function SymptomsProvider({ children }: { children: React.ReactNode }) {
           .eq('patient_id', user.id);
 
         if (error) throw error;
+        if (existing?.photo_path) {
+          supabase.storage
+            .from(SYMPTOM_PHOTOS_BUCKET)
+            .remove([existing.photo_path])
+            .catch(() => {});
+        }
         dispatch({ type: 'REMOVE_NOTE', id });
         return { error: null };
       } catch (err) {
@@ -254,7 +270,7 @@ export function SymptomsProvider({ children }: { children: React.ReactNode }) {
         };
       }
     },
-    [user]
+    [user, state.notes]
   );
 
   return (

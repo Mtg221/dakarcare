@@ -47,10 +47,7 @@ export default function SettingsScreen() {
 
   const handleTestRemotePush = async () => {
     setTestingPush(true);
-    const res = await sendTestRemotePush({
-      title: 'DakarCare Remote Push',
-      body: `Hello ${user?.full_name ?? 'User'}! Remote push via Supabase Edge Function works.`,
-    });
+    const res = await sendTestRemotePush();
     setTestingPush(false);
     if (res.delivered) {
       Alert.alert(

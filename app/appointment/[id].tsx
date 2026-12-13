@@ -18,7 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { useAppointments } from '../../context/AppointmentsContext';
 import { useTheme } from '../../context/ThemeContext';
-import { getSymptomPhotoPublicUrl, supabase } from '../../lib/supabase';
+import { useSignedPhotoUrl } from '../../hooks/useSignedPhotoUrl';
+import { supabase } from '../../lib/supabase';
 import { buildDeepLink } from '../../lib/domain';
 import { scheduleAppointmentReminder } from '../../lib/notifications';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -38,6 +39,7 @@ export default function AppointmentDetailScreen() {
   const [loading, setLoading] = useState(!fromContext);
   const [doctorNote, setDoctorNote] = useState(fromContext?.doctor_note ?? '');
   const [busy, setBusy] = useState(false);
+  const photoUrl = useSignedPhotoUrl(appointment?.symptom_snapshot?.photo_path);
 
   useEffect(() => {
     if (fromContext) {
@@ -157,7 +159,6 @@ export default function AppointmentDetailScreen() {
   }
 
   const isDoctor = user?.role === 'doctor';
-  const photoUrl = getSymptomPhotoPublicUrl(appointment.symptom_snapshot?.photo_path);
   const deepLink = buildDeepLink('appointment', appointment.id);
 
   return (

@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { loadCache, saveCache } from '../lib/cache';
@@ -113,8 +114,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!fullName || !email || !password) {
         return { error: 'Please fill in your full name, email, and password.' };
       }
-      if (password.length < 6) {
-        return { error: 'Password must be at least 6 characters.' };
+      if (password.length < 8) {
+        return { error: 'Password must be at least 8 characters.' };
       }
 
       const { data, error } = await supabase.functions.invoke('register-patient', {
@@ -146,10 +147,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    const currentUserId = user?.id;
+    if (currentUserId) {
+      // Remove device push token and wipe cached PHI from local storage on sign-out
+      await supabase
+        .from('push_tokens')
+        .delete()
+        .eq('user_id', currentUserId)
+        .then(() => {}, () => {});
+      await AsyncStorage.multiRemove([
+        STORAGE_KEYS.PROFILE_CACHE,
+        `${STORAGE_KEYS.SYMPTOMS_CACHE}:${currentUserId}`,
+        `${STORAGE_KEYS.APPOINTMENTS_CACHE}:${currentUserId}`,
+      ]).catch(() => {});
+    }
     await supabase.auth.signOut();
     setSession(null);
     setUser(null);
-  }, []);
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ session, user, loading, signIn, signUpPatient, signOut }}>

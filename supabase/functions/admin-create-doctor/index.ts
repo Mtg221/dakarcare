@@ -8,6 +8,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 const AVATAR_PALETTE = ["#0B7A88", "#0284C7", "#7C3AED", "#DB2777", "#059669", "#D97706"];
 
 const DEFAULT_SLOTS = [
@@ -36,11 +38,17 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -81,12 +89,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = (await req.json()) as CreateDoctorPayload;
-    const name = body.name?.trim() ?? "";
-    const specialty = body.specialty?.trim() ?? "";
-    const clinic = body.clinic?.trim() ?? "";
-    const neighborhood = body.neighborhood?.trim() ?? "";
-    const bio = body.bio?.trim() ?? "";
-    const email = body.email?.trim().toLowerCase() ?? "";
+    const name = body.name?.trim().slice(0, 120) ?? "";
+    const specialty = body.specialty?.trim().slice(0, 80) ?? "";
+    const clinic = body.clinic?.trim().slice(0, 120) ?? "";
+    const neighborhood = body.neighborhood?.trim().slice(0, 120) ?? "";
+    const bio = body.bio?.trim().slice(0, 600) ?? "";
+    const email = body.email?.trim().toLowerCase().slice(0, 160) ?? "";
     const password = body.password ?? "";
     const feeXof = Number(body.feeXof);
 
@@ -97,30 +105,37 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (password.length < 6) {
+    if (!EMAIL_RE.test(email)) {
       return new Response(
-        JSON.stringify({ error: "Password must be at least 6 characters." }),
+        JSON.stringify({ error: "Please enter a valid email address." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    if (!Number.isFinite(feeXof) || feeXof <= 0) {
+    if (password.length < 8 || password.length > 128) {
       return new Response(
-        JSON.stringify({ error: "Consultation fee must be a positive number." }),
+        JSON.stringify({ error: "Password must be between 8 and 128 characters." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!Number.isFinite(feeXof) || feeXof <= 0 || feeXof > 1000000) {
+      return new Response(
+        JSON.stringify({ error: "Consultation fee must be between 1 and 1,000,000 XOF." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     const slots =
       Array.isArray(body.availableSlots) && body.availableSlots.length > 0
-        ? body.availableSlots.map((s) => s.trim()).filter(Boolean)
+        ? body.availableSlots.slice(0, 12).map((s) => s.trim().slice(0, 40)).filter(Boolean)
         : DEFAULT_SLOTS;
 
     const avatarColor =
-      body.avatarColor ??
-      AVATAR_PALETTE[Math.floor(Math.random() * AVATAR_PALETTE.length)];
+      typeof body.avatarColor === "string" && HEX_COLOR_RE.test(body.avatarColor)
+        ? body.avatarColor
+        : AVATAR_PALETTE[Math.floor(Math.random() * AVATAR_PALETTE.length)];
 
-    // 1. Create Supabase Auth account for the doctor
     const { data: createdAuth, error: createAuthErr } =
       await adminClient.auth.admin.createUser({
         email,
@@ -132,14 +147,11 @@ Deno.serve(async (req: Request) => {
 
     if (createAuthErr || !createdAuth.user) {
       return new Response(
-        JSON.stringify({
-          error: createAuthErr?.message ?? "Could not create doctor login account.",
-        }),
+        JSON.stringify({ error: "Could not create doctor login account (email may already exist)." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // 2. Insert doctor directory record
     const { data: doctor, error: docErr } = await adminClient
       .from("doctors")
       .insert({
@@ -156,14 +168,13 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (docErr || !doctor) {
-      await adminClient.auth.admin.deleteUser(createdAuth.user.id);
+      await adminClient.auth.admin.deleteUser(createdAuth.user.id).catch(() => {});
       return new Response(
-        JSON.stringify({ error: docErr?.message ?? "Could not create doctor record." }),
+        JSON.stringify({ error: "Could not create doctor record." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // 3. Link profile row with role='doctor' and doctor_id
     const { error: profErr } = await adminClient.from("profiles").insert({
       id: createdAuth.user.id,
       full_name: name,
@@ -175,25 +186,20 @@ Deno.serve(async (req: Request) => {
 
     if (profErr) {
       await adminClient.from("doctors").delete().eq("id", doctor.id);
-      await adminClient.auth.admin.deleteUser(createdAuth.user.id);
+      await adminClient.auth.admin.deleteUser(createdAuth.user.id).catch(() => {});
       return new Response(
-        JSON.stringify({ error: profErr.message }),
+        JSON.stringify({ error: "Could not link doctor profile." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     return new Response(
-      JSON.stringify({
-        doctor,
-        credentials: { email },
-      }),
+      JSON.stringify({ doctor, credentials: { email } }),
       { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err) {
+  } catch {
     return new Response(
-      JSON.stringify({
-        error: err instanceof Error ? err.message : "Unexpected error",
-      }),
+      JSON.stringify({ error: "Unable to create doctor account." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

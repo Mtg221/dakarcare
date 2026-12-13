@@ -29,7 +29,9 @@ const secureStorageAdapter = {
       return;
     }
     try {
-      await SecureStore.setItemAsync(key, value);
+      await SecureStore.setItemAsync(key, value, {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      });
     } catch {
       // Ignore secure store errors
     }
@@ -60,11 +62,17 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
-export function getSymptomPhotoPublicUrl(photoPath: string | null | undefined): string | null {
+// Private bucket: always generate short-lived signed URLs (5 minutes)
+export async function getSignedSymptomPhotoUrl(
+  photoPath: string | null | undefined
+): Promise<string | null> {
   if (!photoPath) return null;
   if (photoPath.startsWith('http://') || photoPath.startsWith('https://')) {
     return photoPath;
   }
-  const { data } = supabase.storage.from(SYMPTOM_PHOTOS_BUCKET).getPublicUrl(photoPath);
-  return data.publicUrl;
+  const { data, error } = await supabase.storage
+    .from(SYMPTOM_PHOTOS_BUCKET)
+    .createSignedUrl(photoPath, 300);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
 }

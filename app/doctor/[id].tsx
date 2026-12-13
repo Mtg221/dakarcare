@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -19,6 +20,7 @@ import { useAppointments } from '../../context/AppointmentsContext';
 import { useSymptoms } from '../../context/SymptomsContext';
 import { supabase } from '../../lib/supabase';
 import { formatXof } from '../../lib/domain';
+import { getDoctorPortraitSource } from '../../lib/assets';
 import { scheduleAppointmentReminder } from '../../lib/notifications';
 import { getCardShadow, getElevatedShadow, RADIUS } from '../../lib/tokens';
 import type {
@@ -174,9 +176,17 @@ export default function DoctorDetailScreen() {
           ]}
         >
           <View style={styles.headerRow}>
-            <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
-              <Ionicons name="medkit" size={26} color="#FFFFFF" />
-            </View>
+            {getDoctorPortraitSource(doctor.id, doctor.avatar_url) ? (
+              <Image
+                source={getDoctorPortraitSource(doctor.id, doctor.avatar_url)!}
+                style={[styles.avatarImg, { borderColor: `${doctor.avatar_color}55` }]}
+                contentFit="cover"
+              />
+            ) : (
+              <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
+                <Ionicons name="medkit" size={26} color="#FFFFFF" />
+              </View>
+            )}
             <View style={styles.headerInfo}>
               <Text style={[styles.name, { color: colors.text }]}>{doctor.name}</Text>
               <Text style={[styles.specialty, { color: colors.primary }]}>
@@ -504,11 +514,17 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImg: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    borderWidth: 2,
   },
   headerInfo: { flex: 1, gap: 2 },
   name: { fontSize: 19, fontWeight: '800' },

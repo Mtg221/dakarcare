@@ -15,9 +15,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useTheme } from '../../../context/ThemeContext';
 import { supabase } from '../../../lib/supabase';
 import { formatXof } from '../../../lib/domain';
+import { getDoctorPortraitSource } from '../../../lib/assets';
 import { getCardShadow, getElevatedShadow, RADIUS } from '../../../lib/tokens';
 import type { Doctor } from '../../../lib/types';
 
@@ -106,8 +108,8 @@ export default function AdminDoctorsScreen() {
       setFormError('Please fill in all required doctor profile and credential fields.');
       return;
     }
-    if (password.length < 6) {
-      setFormError('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      setFormError('Password must be at least 8 characters.');
       return;
     }
     if (!Number.isFinite(parsedFee) || parsedFee <= 0) {
@@ -243,11 +245,19 @@ export default function AdminDoctorsScreen() {
               ]}
             >
               <View style={styles.docTop}>
-                <View
-                  style={[styles.avatar, { backgroundColor: item.avatar_color }]}
-                >
-                  <Ionicons name="medkit" size={20} color="#FFFFFF" />
-                </View>
+                {getDoctorPortraitSource(item.id, item.avatar_url) ? (
+                  <Image
+                    source={getDoctorPortraitSource(item.id, item.avatar_url)!}
+                    style={styles.avatarImg}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <View
+                    style={[styles.avatar, { backgroundColor: item.avatar_color }]}
+                  >
+                    <Ionicons name="medkit" size={20} color="#FFFFFF" />
+                  </View>
+                )}
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={[styles.docName, { color: colors.text }]}>
                     {item.name}
@@ -489,7 +499,7 @@ export default function AdminDoctorsScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="At least 6 characters"
+              placeholder="At least 8 characters"
               placeholderTextColor={colors.textMuted}
               style={[
                 styles.input,
@@ -634,11 +644,16 @@ const styles = StyleSheet.create({
   },
   docTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImg: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
   },
   docName: { fontSize: 16, fontWeight: '800' },
   docSpec: { fontSize: 13, fontWeight: '700' },

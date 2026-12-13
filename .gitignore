@@ -3,6 +3,12 @@ node_modules/
 dist/
 web-build/
 .env
-.env.local
+.env.*
+!.env.example
 .DS_Store
 *.log
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { formatXof } from '../lib/domain';
+import { getDoctorPortraitSource } from '../lib/assets';
 import { getCardShadow, RADIUS } from '../lib/tokens';
 import type { Doctor } from '../lib/types';
 
@@ -22,6 +24,7 @@ function getInitials(name: string): string {
 export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
   const { colors, isDark } = useTheme();
   const shadow = getCardShadow(isDark);
+  const portrait = getDoctorPortraitSource(doctor.id, doctor.avatar_url);
 
   return (
     <Pressable
@@ -37,10 +40,14 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
       ]}
     >
       <View style={styles.row}>
-        <View style={[styles.avatarHalo, { borderColor: `${doctor.avatar_color}33` }]}>
-          <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
-            <Text style={styles.avatarText}>{getInitials(doctor.name)}</Text>
-          </View>
+        <View style={[styles.avatarHalo, { borderColor: `${doctor.avatar_color}40` }]}>
+          {portrait ? (
+            <Image source={portrait} style={styles.avatarImg} contentFit="cover" />
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: doctor.avatar_color }]}>
+              <Text style={styles.avatarText}>{getInitials(doctor.name)}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.info}>
@@ -109,11 +116,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImg: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
   },
   avatarText: {
     color: '#FFFFFF',

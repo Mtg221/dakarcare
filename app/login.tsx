@@ -11,10 +11,12 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { DEMO_ACCOUNTS } from '../lib/config';
+import { TELEMEDICINE_HERO } from '../lib/assets';
 import { getCardShadow, getElevatedShadow, RADIUS } from '../lib/tokens';
 
 type AuthMode = 'signin' | 'signup';
@@ -91,30 +93,28 @@ export default function LoginScreen() {
         <View style={styles.brandHeader}>
           <View
             style={[
-              styles.logoOuterRing,
-              { backgroundColor: colors.primarySoft, borderColor: colors.border },
+              styles.heroBannerWrap,
+              cardShadow,
+              { borderColor: colors.border },
             ]}
           >
-            <View
-              style={[
-                styles.logoCircle,
-                ctaShadow,
-                { backgroundColor: colors.primary },
-              ]}
-            >
-              <Ionicons name="medkit" size={32} color={colors.primaryText} />
+            <Image
+              source={TELEMEDICINE_HERO}
+              style={styles.heroBannerImg}
+              contentFit="cover"
+            />
+            <View style={styles.heroBannerOverlay} />
+            <View style={styles.heroBannerContent}>
+              <View style={styles.eyebrowPillLight}>
+                <View style={[styles.eyebrowDot, { backgroundColor: '#34D399' }]} />
+                <Text style={styles.eyebrowTextLight}>DAKAR TELEMEDICINE</Text>
+              </View>
+              <Text style={styles.appNameLight}>DakarCare</Text>
+              <Text style={styles.taglineLight}>
+                Trusted doctors, seamless bookings & symptom care
+              </Text>
             </View>
           </View>
-          <View style={[styles.eyebrowPill, { backgroundColor: colors.primarySoft }]}>
-            <View style={[styles.eyebrowDot, { backgroundColor: colors.success }]} />
-            <Text style={[styles.eyebrowText, { color: colors.primary }]}>
-              DAKAR TELEMEDICINE
-            </Text>
-          </View>
-          <Text style={[styles.appName, { color: colors.text }]}>DakarCare</Text>
-          <Text style={[styles.tagline, { color: colors.textMuted }]}>
-            Connect with trusted doctors, book consultations, and track symptom notes.
-          </Text>
         </View>
 
         <View
@@ -303,7 +303,7 @@ export default function LoginScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'}
+              placeholder={mode === 'signup' ? 'At least 8 characters' : '••••••••'}
               placeholderTextColor={colors.textMuted}
               style={[styles.input, { color: colors.text }]}
             />
@@ -368,52 +368,67 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   brandHeader: {
-    alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
-  logoOuterRing: {
-    padding: 10,
-    borderRadius: 46,
+  heroBannerWrap: {
+    width: '100%',
+    height: 152,
+    borderRadius: RADIUS.xl,
+    overflow: 'hidden',
     borderWidth: 1,
-    marginBottom: 12,
+    justifyContent: 'flex-end',
   },
-  logoCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
+  heroBannerImg: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
-  eyebrowPill: {
+  heroBannerOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(6, 46, 56, 0.56)',
+  },
+  heroBannerContent: {
+    padding: 18,
+  },
+  eyebrowPillLight: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    marginBottom: 6,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    marginBottom: 8,
   },
   eyebrowDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
   },
-  eyebrowText: {
+  eyebrowTextLight: {
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
+    color: '#FFFFFF',
   },
-  appName: {
+  appNameLight: {
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: -0.6,
+    color: '#FFFFFF',
   },
-  tagline: {
+  taglineLight: {
     fontSize: 13,
     lineHeight: 18,
-    marginTop: 5,
-    textAlign: 'center',
-    maxWidth: 320,
+    marginTop: 2,
+    color: 'rgba(255,255,255,0.9)',
   },
   card: {
     borderRadius: RADIUS.xl,

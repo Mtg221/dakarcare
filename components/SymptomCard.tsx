@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
-import { getSymptomPhotoPublicUrl } from '../lib/supabase';
+import { useSignedPhotoUrl } from '../hooks/useSignedPhotoUrl';
 import { getCardShadow, RADIUS } from '../lib/tokens';
 import type { SymptomNote } from '../lib/types';
 import { SeverityBadge } from './SeverityBadge';
@@ -17,7 +17,7 @@ interface SymptomCardProps {
 export function SymptomCard({ note, onEdit, onDelete }: SymptomCardProps) {
   const { colors, isDark } = useTheme();
   const shadow = getCardShadow(isDark);
-  const photoUrl = getSymptomPhotoPublicUrl(note.photo_path);
+  const photoUrl = useSignedPhotoUrl(note.photo_path);
 
   const severityAccent = {
     mild: colors.success,
