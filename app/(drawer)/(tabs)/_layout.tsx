@@ -8,6 +8,8 @@ export default function TabsLayout() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const isDoctor = user?.role === 'doctor';
+  const isAdmin = user?.role === 'admin';
+  const isPatient = !isDoctor && !isAdmin;
 
   return (
     <Tabs
@@ -39,7 +41,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Doctors',
-          href: isDoctor ? null : undefined,
+          href: isPatient ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="medkit-outline" size={size} color={typeof color === 'string' ? color : colors.primary} />
           ),
@@ -49,7 +51,7 @@ export default function TabsLayout() {
         name="bookings"
         options={{
           title: 'Bookings',
-          href: isDoctor ? null : undefined,
+          href: isPatient ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size} color={typeof color === 'string' ? color : colors.primary} />
           ),
@@ -59,7 +61,7 @@ export default function TabsLayout() {
         name="symptoms"
         options={{
           title: 'Symptoms',
-          href: isDoctor ? null : undefined,
+          href: isPatient ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="document-text-outline" size={size} color={typeof color === 'string' ? color : colors.primary} />
           ),
@@ -82,6 +84,16 @@ export default function TabsLayout() {
           href: isDoctor ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" size={size} color={typeof color === 'string' ? color : colors.primary} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="admin-doctors"
+        options={{
+          title: 'Manage Doctors',
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="shield-checkmark-outline" size={size} color={typeof color === 'string' ? color : colors.primary} />
           ),
         }}
       />

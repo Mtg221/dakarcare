@@ -85,7 +85,13 @@ export default function SettingsScreen() {
         <View style={styles.accountRow}>
           <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
             <Ionicons
-              name={user?.role === 'doctor' ? 'medical' : 'person'}
+              name={
+                user?.role === 'admin'
+                  ? 'shield-checkmark'
+                  : user?.role === 'doctor'
+                  ? 'medical'
+                  : 'person'
+              }
               size={24}
               color={colors.primaryText}
             />
@@ -99,7 +105,11 @@ export default function SettingsScreen() {
             </Text>
             <View style={[styles.rolePill, { backgroundColor: colors.primarySoft }]}>
               <Text style={[styles.roleText, { color: colors.primary }]}>
-                {user?.role === 'doctor' ? 'Doctor Account' : 'Patient Account'}
+                {user?.role === 'admin'
+                  ? 'Clinic Admin Account'
+                  : user?.role === 'doctor'
+                  ? 'Doctor Account'
+                  : 'Patient Account'}
               </Text>
             </View>
           </View>

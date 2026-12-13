@@ -23,6 +23,12 @@ export const DEMO_ACCOUNTS = {
     email: 'dr.ndiaye@dakarcare.sn',
     password: 'Demo1234!',
   },
+  admin: {
+    label: 'Demo Admin',
+    name: 'Clinic Admin',
+    email: 'admin@dakarcare.sn',
+    password: 'Admin1234!',
+  },
 } as const;
 
 export const SPECIALTIES = [

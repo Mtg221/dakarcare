@@ -77,6 +77,9 @@ One-tap quick-fill pills are built into the Login screen:
 |---|---|---|
 | **Patient** (Awa Diop) | `awa.diop@patient.sn` | `Demo1234!` |
 | **Doctor** (Dr. Moussa Ndiaye) | `dr.ndiaye@dakarcare.sn` | `Demo1234!` |
+| **Admin** (Clinic Admin) | `admin@dakarcare.sn` | `Admin1234!` |
+
+> Patients can also register new accounts directly from the **Patient Sign Up** tab on the Login screen. Doctors can only sign in using credentials issued by the **Clinic Admin**.
 
 ---
 

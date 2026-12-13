@@ -36,11 +36,27 @@ export default function DrawerLayout() {
       <Drawer.Screen
         name="(tabs)"
         options={{
-          title: user.role === 'doctor' ? 'DakarCare · Doctor' : 'DakarCare',
-          drawerLabel: user.role === 'doctor' ? 'Doctor Portal' : 'Home',
+          title:
+            user.role === 'admin'
+              ? 'DakarCare · Admin'
+              : user.role === 'doctor'
+              ? 'DakarCare · Doctor'
+              : 'DakarCare',
+          drawerLabel:
+            user.role === 'admin'
+              ? 'Admin Portal'
+              : user.role === 'doctor'
+              ? 'Doctor Portal'
+              : 'Home',
           drawerIcon: ({ color, size }) => (
             <Ionicons
-              name={user.role === 'doctor' ? 'medical-outline' : 'home-outline'}
+              name={
+                user.role === 'admin'
+                  ? 'shield-checkmark-outline'
+                  : user.role === 'doctor'
+                  ? 'medical-outline'
+                  : 'home-outline'
+              }
               size={size}
               color={typeof color === 'string' ? color : colors.primary}
             />

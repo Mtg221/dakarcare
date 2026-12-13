@@ -5,11 +5,19 @@ import { loadCache, saveCache } from '../lib/cache';
 import { STORAGE_KEYS } from '../lib/config';
 import type { UserProfile } from '../lib/types';
 
+export interface PatientSignUpInput {
+  fullName: string;
+  email: string;
+  password: string;
+  neighborhood?: string;
+}
+
 interface AuthContextValue {
   session: Session | null;
   user: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUpPatient: (input: PatientSignUpInput) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -95,6 +103,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [loadProfile]
   );
 
+  const signUpPatient = useCallback(
+    async (input: PatientSignUpInput): Promise<{ error: string | null }> => {
+      const fullName = input.fullName.trim();
+      const email = input.email.trim().toLowerCase();
+      const password = input.password;
+      const neighborhood = input.neighborhood?.trim() || 'Dakar';
+
+      if (!fullName || !email || !password) {
+        return { error: 'Please fill in your full name, email, and password.' };
+      }
+      if (password.length < 6) {
+        return { error: 'Password must be at least 6 characters.' };
+      }
+
+      const { data, error } = await supabase.functions.invoke('register-patient', {
+        body: { fullName, email, password, neighborhood },
+      });
+
+      if (error) {
+        // Extract server error message when Edge Function returns non-2xx
+        let msg = error.message;
+        try {
+          const ctx = (error as { context?: Response }).context;
+          if (ctx) {
+            const parsed = await ctx.json();
+            if (parsed?.error) msg = parsed.error;
+          }
+        } catch {
+          // keep default message
+        }
+        return { error: msg || 'Unable to create account.' };
+      }
+
+      if (data?.error) {
+        return { error: String(data.error) };
+      }
+
+      return signIn(email, password);
+    },
+    [signIn]
+  );
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setSession(null);
@@ -102,7 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ session, user, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ session, user, loading, signIn, signUpPatient, signOut }}>
       {children}
     </AuthContext.Provider>
   );

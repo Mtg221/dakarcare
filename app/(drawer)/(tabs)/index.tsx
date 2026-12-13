@@ -41,6 +41,10 @@ export default function DoctorsTabScreen() {
     refresh,
   } = useDoctors();
 
+  if (user?.role === 'admin') {
+    return <Redirect href="/(drawer)/(tabs)/admin-doctors" />;
+  }
+
   if (user?.role === 'doctor') {
     return <Redirect href="/(drawer)/(tabs)/doctor-schedule" />;
   }

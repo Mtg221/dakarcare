@@ -17,13 +17,18 @@ import { useTheme } from '../context/ThemeContext';
 import { DEMO_ACCOUNTS } from '../lib/config';
 import { getCardShadow, getElevatedShadow, RADIUS } from '../lib/tokens';
 
+type AuthMode = 'signin' | 'signup';
+
 export default function LoginScreen() {
   const router = useRouter();
-  const { user, signIn } = useAuth();
+  const { user, signIn, signUpPatient } = useAuth();
   const { colors, isDark } = useTheme();
   const cardShadow = getCardShadow(isDark);
   const ctaShadow = getElevatedShadow(isDark);
 
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [fullName, setFullName] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
   const [email, setEmail] = useState<string>(DEMO_ACCOUNTS.patient.email);
   const [password, setPassword] = useState<string>(DEMO_ACCOUNTS.patient.password);
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +36,9 @@ export default function LoginScreen() {
 
   useEffect(() => {
     if (user) {
-      if (user.role === 'doctor') {
+      if (user.role === 'admin') {
+        router.replace('/(drawer)/(tabs)/admin-doctors');
+      } else if (user.role === 'doctor') {
         router.replace('/(drawer)/(tabs)/doctor-schedule');
       } else {
         router.replace('/(drawer)/(tabs)');
@@ -39,8 +46,21 @@ export default function LoginScreen() {
     }
   }, [user, router]);
 
-  const fillDemo = (role: 'patient' | 'doctor') => {
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
+    setError(null);
+    if (next === 'signup') {
+      setEmail('');
+      setPassword('');
+    } else if (!email) {
+      setEmail(DEMO_ACCOUNTS.patient.email);
+      setPassword(DEMO_ACCOUNTS.patient.password);
+    }
+  };
+
+  const fillDemo = (role: 'patient' | 'doctor' | 'admin') => {
     const account = DEMO_ACCOUNTS[role];
+    setMode('signin');
     setEmail(account.email);
     setPassword(account.password);
     setError(null);
@@ -49,15 +69,15 @@ export default function LoginScreen() {
   const handleSubmit = async () => {
     setError(null);
     setSubmitting(true);
-    const result = await signIn(email, password);
+    const result =
+      mode === 'signup'
+        ? await signUpPatient({ fullName, email, password, neighborhood })
+        : await signIn(email, password);
     setSubmitting(false);
     if (result.error) {
       setError(result.error);
     }
   };
-
-  const isPatientSelected = email === DEMO_ACCOUNTS.patient.email;
-  const isDoctorSelected = email === DEMO_ACCOUNTS.doctor.email;
 
   return (
     <KeyboardAvoidingView
@@ -104,86 +124,153 @@ export default function LoginScreen() {
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-            Quick Demo Access
-          </Text>
-          <View style={styles.pillRow}>
+          <View
+            style={[
+              styles.modeSwitcher,
+              { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+            ]}
+          >
             <Pressable
-              onPress={() => fillDemo('patient')}
+              onPress={() => switchMode('signin')}
               style={[
-                styles.demoPill,
-                {
-                  backgroundColor: isPatientSelected
-                    ? colors.primarySoft
-                    : colors.surfaceAlt,
-                  borderColor: isPatientSelected ? colors.primary : colors.border,
-                },
+                styles.modeBtn,
+                mode === 'signin' && { backgroundColor: colors.primary },
               ]}
             >
-              <View
+              <Text
                 style={[
-                  styles.pillIconBox,
-                  {
-                    backgroundColor: isPatientSelected
-                      ? colors.primary
-                      : colors.surface,
-                  },
+                  styles.modeBtnText,
+                  { color: mode === 'signin' ? colors.primaryText : colors.textMuted },
                 ]}
               >
-                <Ionicons
-                  name="person"
-                  size={15}
-                  color={isPatientSelected ? colors.primaryText : colors.primary}
-                />
-              </View>
-              <View style={styles.pillTextWrap}>
-                <Text style={[styles.pillTitle, { color: colors.text }]} numberOfLines={1}>
-                  Patient
-                </Text>
-                <Text style={[styles.pillSub, { color: colors.textMuted }]} numberOfLines={1}>
-                  {DEMO_ACCOUNTS.patient.name}
-                </Text>
-              </View>
+                Sign In
+              </Text>
             </Pressable>
-
             <Pressable
-              onPress={() => fillDemo('doctor')}
+              onPress={() => switchMode('signup')}
               style={[
-                styles.demoPill,
-                {
-                  backgroundColor: isDoctorSelected
-                    ? colors.primarySoft
-                    : colors.surfaceAlt,
-                  borderColor: isDoctorSelected ? colors.primary : colors.border,
-                },
+                styles.modeBtn,
+                mode === 'signup' && { backgroundColor: colors.primary },
               ]}
             >
-              <View
+              <Text
                 style={[
-                  styles.pillIconBox,
-                  {
-                    backgroundColor: isDoctorSelected
-                      ? colors.primary
-                      : colors.surface,
-                  },
+                  styles.modeBtnText,
+                  { color: mode === 'signup' ? colors.primaryText : colors.textMuted },
                 ]}
               >
-                <Ionicons
-                  name="medical"
-                  size={15}
-                  color={isDoctorSelected ? colors.primaryText : colors.primary}
-                />
-              </View>
-              <View style={styles.pillTextWrap}>
-                <Text style={[styles.pillTitle, { color: colors.text }]} numberOfLines={1}>
-                  Doctor
-                </Text>
-                <Text style={[styles.pillSub, { color: colors.textMuted }]} numberOfLines={1}>
-                  {DEMO_ACCOUNTS.doctor.name}
-                </Text>
-              </View>
+                Patient Sign Up
+              </Text>
             </Pressable>
           </View>
+
+          {mode === 'signin' ? (
+            <>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                Quick Demo Access
+              </Text>
+              <View style={styles.pillRow}>
+                {(
+                  [
+                    { key: 'patient', title: 'Patient', icon: 'person' },
+                    { key: 'doctor', title: 'Doctor', icon: 'medical' },
+                    { key: 'admin', title: 'Admin', icon: 'shield-checkmark' },
+                  ] as const
+                ).map((item) => {
+                  const account = DEMO_ACCOUNTS[item.key];
+                  const active = email === account.email;
+                  return (
+                    <Pressable
+                      key={item.key}
+                      onPress={() => fillDemo(item.key)}
+                      style={[
+                        styles.demoPill,
+                        {
+                          backgroundColor: active
+                            ? colors.primarySoft
+                            : colors.surfaceAlt,
+                          borderColor: active ? colors.primary : colors.border,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.pillIconBox,
+                          {
+                            backgroundColor: active ? colors.primary : colors.surface,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={item.icon}
+                          size={14}
+                          color={active ? colors.primaryText : colors.primary}
+                        />
+                      </View>
+                      <Text
+                        style={[styles.pillTitle, { color: colors.text }]}
+                        numberOfLines={1}
+                      >
+                        {item.title}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          ) : (
+            <View
+              style={[
+                styles.infoNote,
+                { backgroundColor: colors.primarySoft, borderColor: colors.border },
+              ]}
+            >
+              <Ionicons name="information-circle-outline" size={16} color={colors.primary} />
+              <Text style={[styles.infoNoteText, { color: colors.primary }]}>
+                Patient registration only. Doctor accounts are created by the Clinic Admin.
+              </Text>
+            </View>
+          )}
+
+          {mode === 'signup' ? (
+            <>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Full name</Text>
+              <View
+                style={[
+                  styles.inputWrap,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                ]}
+              >
+                <Ionicons name="person-outline" size={18} color={colors.textMuted} />
+                <TextInput
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder="e.g., Aminata Diallo"
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { color: colors.text }]}
+                />
+              </View>
+
+              <Text style={[styles.label, { color: colors.textMuted }]}>
+                Neighborhood (optional)
+              </Text>
+              <View
+                style={[
+                  styles.inputWrap,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+                ]}
+              >
+                <Ionicons name="location-outline" size={18} color={colors.textMuted} />
+                <TextInput
+                  value={neighborhood}
+                  onChangeText={setNeighborhood}
+                  placeholder="e.g., Almadies, Dakar"
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { color: colors.text }]}
+                />
+              </View>
+            </>
+          ) : null}
 
           <Text style={[styles.label, { color: colors.textMuted }]}>Email address</Text>
           <View
@@ -216,7 +303,7 @@ export default function LoginScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="••••••••"
+              placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'}
               placeholderTextColor={colors.textMuted}
               style={[styles.input, { color: colors.text }]}
             />
@@ -252,12 +339,18 @@ export default function LoginScreen() {
             ) : (
               <>
                 <Text style={[styles.submitText, { color: colors.primaryText }]}>
-                  Sign In to DakarCare
+                  {mode === 'signup' ? 'Create Patient Account' : 'Sign In to DakarCare'}
                 </Text>
                 <Ionicons name="arrow-forward" size={18} color={colors.primaryText} />
               </>
             )}
           </Pressable>
+
+          {mode === 'signin' ? (
+            <Text style={[styles.footerHint, { color: colors.textMuted }]}>
+              Doctors sign in only using credentials issued by Clinic Admin.
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -276,18 +369,18 @@ const styles = StyleSheet.create({
   },
   brandHeader: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 20,
   },
   logoOuterRing: {
     padding: 10,
     borderRadius: 46,
     borderWidth: 1,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   logoCircle: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -298,7 +391,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   eyebrowDot: {
     width: 6,
@@ -311,68 +404,94 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   appName: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: '800',
     letterSpacing: -0.6,
   },
   tagline: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 5,
     textAlign: 'center',
     maxWidth: 320,
   },
   card: {
     borderRadius: RADIUS.xl,
     borderWidth: 1,
-    padding: 20,
+    padding: 18,
+  },
+  modeSwitcher: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    marginBottom: 16,
+    gap: 4,
+  },
+  modeBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: RADIUS.sm,
+    alignItems: 'center',
+  },
+  modeBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
   },
   sectionTitle: {
     fontSize: 11,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.7,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   pillRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
+    gap: 8,
+    marginBottom: 14,
   },
   demoPill: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 9,
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
   },
   pillIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pillTextWrap: {
-    flex: 1,
-    flexShrink: 1,
-  },
   pillTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
   },
-  pillSub: {
-    fontSize: 11,
-    marginTop: 1,
+  infoNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: RADIUS.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginBottom: 10,
+  },
+  infoNoteText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
   },
   label: {
     fontSize: 12,
     fontWeight: '700',
-    marginBottom: 6,
-    marginTop: 10,
+    marginBottom: 5,
+    marginTop: 9,
   },
   inputWrap: {
     flexDirection: 'row',
@@ -381,7 +500,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: RADIUS.md,
     paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingVertical: 10,
   },
   input: {
     flex: 1,
@@ -407,12 +526,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginTop: 20,
-    paddingVertical: 15,
+    marginTop: 18,
+    paddingVertical: 14,
     borderRadius: RADIUS.md,
   },
   submitText: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: '800',
+  },
+  footerHint: {
+    fontSize: 11.5,
+    textAlign: 'center',
+    marginTop: 12,
+    lineHeight: 16,
   },
 });
