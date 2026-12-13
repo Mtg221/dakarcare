@@ -19,6 +19,8 @@
     },
     "android": {
       "package": "sn.daust.dakarcare",
+      "versionCode": 2,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0F172A"
       },

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "936235233004",
+    "project_id": "dakarcare-mtg221",
+    "storage_bucket": "dakarcare-mtg221.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:936235233004:android:459b3decc9fbbefff57fc9",
+        "android_client_info": {
+          "package_name": "sn.daust.dakarcare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsdCoKeuYQLpiiLy9T9b78lf2ipwbjimA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
