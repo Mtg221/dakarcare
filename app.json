@@ -6,8 +6,11 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "dakarcare",
+    "icon": "./assets/images/icon.png",
     "splash": {
-      "backgroundColor": "#0F172A"
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B7A88"
     },
     "ios": {
       "supportsTablet": true,
@@ -19,10 +22,11 @@
     },
     "android": {
       "package": "sn.daust.dakarcare",
-      "versionCode": 2,
+      "versionCode": 3,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#0F172A"
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#0B7A88"
       },
       "permissions": [
         "android.permission.CAMERA",

@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
 import { supabase } from '../../../lib/supabase';
 import { formatXof } from '../../../lib/domain';
@@ -36,6 +37,7 @@ interface DoctorWithEmail extends Doctor {
 
 export default function AdminDoctorsScreen() {
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
   const cardShadow = getCardShadow(isDark);
   const heroShadow = getElevatedShadow(isDark);
 
@@ -312,36 +314,30 @@ export default function AdminDoctorsScreen() {
       >
         <KeyboardAvoidingView
           style={[styles.modalContainer, { backgroundColor: colors.background }]}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <View
             style={[
               styles.modalHeader,
-              { backgroundColor: colors.surface, borderBottomColor: colors.border },
+              {
+                backgroundColor: colors.surface,
+                borderBottomColor: colors.border,
+                paddingTop: Math.max(insets.top + 8, 16),
+              },
             ]}
           >
-            <Pressable onPress={() => setModalVisible(false)} hitSlop={8}>
-              <Text style={[styles.modalCancel, { color: colors.textMuted }]}>
-                Cancel
-              </Text>
-            </Pressable>
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               New Doctor & Credentials
             </Text>
-            <Pressable onPress={handleCreateDoctor} disabled={saving} hitSlop={8}>
-              {saving ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Text style={[styles.modalSave, { color: colors.primary }]}>
-                  Create
-                </Text>
-              )}
+            <Pressable onPress={() => setModalVisible(false)} hitSlop={10}>
+              <Ionicons name="close" size={22} color={colors.textMuted} />
             </Pressable>
           </View>
 
           <ScrollView
             contentContainerStyle={styles.modalBody}
             keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
           >
             <Text style={[styles.groupTitle, { color: colors.primary }]}>
               1. Doctor Profile
@@ -524,24 +520,51 @@ export default function AdminDoctorsScreen() {
                 </Text>
               </View>
             ) : null}
+          </ScrollView>
 
+          <View
+            style={[
+              styles.modalFooter,
+              {
+                backgroundColor: colors.surface,
+                borderTopColor: colors.border,
+                paddingBottom: Math.max(insets.bottom + 8, 16),
+              },
+            ]}
+          >
+            <Pressable
+              onPress={() => setModalVisible(false)}
+              disabled={saving}
+              style={[
+                styles.footerBtn,
+                { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+              ]}
+            >
+              <Text style={[styles.footerBtnText, { color: colors.text }]}>
+                Cancel
+              </Text>
+            </Pressable>
             <Pressable
               onPress={handleCreateDoctor}
               disabled={saving}
               style={[
-                styles.createBtn,
-                { backgroundColor: colors.primary, opacity: saving ? 0.65 : 1 },
+                styles.footerBtn,
+                {
+                  backgroundColor: colors.primary,
+                  borderColor: colors.primary,
+                  opacity: saving ? 0.65 : 1,
+                },
               ]}
             >
               {saving ? (
                 <ActivityIndicator color={colors.primaryText} />
               ) : (
-                <Text style={[styles.createBtnText, { color: colors.primaryText }]}>
-                  Create Doctor & Login Account
+                <Text style={[styles.footerBtnText, { color: colors.primaryText }]}>
+                  Create Doctor
                 </Text>
               )}
             </Pressable>
-          </ScrollView>
+          </View>
         </KeyboardAvoidingView>
       </Modal>
     </View>
@@ -723,11 +746,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   errorText: { flex: 1, fontSize: 13, fontWeight: '600' },
-  createBtn: {
-    marginTop: 18,
-    paddingVertical: 14,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
+  modalFooter: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  createBtnText: { fontSize: 15, fontWeight: '800' },
+  footerBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerBtnText: { fontSize: 15, fontWeight: '800' },
 });

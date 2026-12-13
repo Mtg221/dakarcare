@@ -17,6 +17,7 @@ import {
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSymptoms } from '../../../context/SymptomsContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { getSignedSymptomPhotoUrl } from '../../../lib/supabase';
@@ -26,6 +27,7 @@ import type { SymptomNote, SymptomSeverity } from '../../../lib/types';
 
 export default function SymptomsTabScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const {
     notes,
     loading,
@@ -142,8 +144,15 @@ export default function SymptomsTabScreen() {
   };
 
   const confirmDelete = (note: SymptomNote) => {
+    const runDelete = async () => {
+      const res = await deleteNote(note.id);
+      if (res.error) {
+        Alert.alert('Could not delete', res.error);
+      }
+    };
+
     if (Platform.OS === 'web') {
-      deleteNote(note.id);
+      runDelete();
       return;
     }
     Alert.alert(
@@ -155,7 +164,7 @@ export default function SymptomsTabScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
-            deleteNote(note.id);
+            runDelete();
           },
         },
       ]
@@ -228,32 +237,30 @@ export default function SymptomsTabScreen() {
       >
         <KeyboardAvoidingView
           style={[styles.modalContainer, { backgroundColor: colors.background }]}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <View
             style={[
               styles.modalHeader,
-              { backgroundColor: colors.surface, borderBottomColor: colors.border },
+              {
+                backgroundColor: colors.surface,
+                borderBottomColor: colors.border,
+                paddingTop: Math.max(insets.top + 8, 16),
+              },
             ]}
           >
-            <Pressable onPress={() => setModalVisible(false)} hitSlop={8}>
-              <Text style={[styles.modalCancel, { color: colors.textMuted }]}>Cancel</Text>
-            </Pressable>
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               {editingNote ? 'Edit Symptom Note' : 'New Symptom Note'}
             </Text>
-            <Pressable onPress={handleSave} disabled={saving} hitSlop={8}>
-              {saving ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Text style={[styles.modalSave, { color: colors.primary }]}>Save</Text>
-              )}
+            <Pressable onPress={() => setModalVisible(false)} hitSlop={10}>
+              <Ionicons name="close" size={22} color={colors.textMuted} />
             </Pressable>
           </View>
 
           <ScrollView
             contentContainerStyle={styles.modalBody}
             keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
           >
             <Text style={[styles.label, { color: colors.textMuted }]}>Symptom Title</Text>
             <TextInput
@@ -391,6 +398,48 @@ export default function SymptomsTabScreen() {
               </View>
             ) : null}
           </ScrollView>
+
+          <View
+            style={[
+              styles.modalFooter,
+              {
+                backgroundColor: colors.surface,
+                borderTopColor: colors.border,
+                paddingBottom: Math.max(insets.bottom + 8, 16),
+              },
+            ]}
+          >
+            <Pressable
+              onPress={() => setModalVisible(false)}
+              disabled={saving}
+              style={[
+                styles.footerBtn,
+                { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+              ]}
+            >
+              <Text style={[styles.footerBtnText, { color: colors.text }]}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleSave}
+              disabled={saving}
+              style={[
+                styles.footerBtn,
+                {
+                  backgroundColor: colors.primary,
+                  borderColor: colors.primary,
+                  opacity: saving ? 0.65 : 1,
+                },
+              ]}
+            >
+              {saving ? (
+                <ActivityIndicator size="small" color={colors.primaryText} />
+              ) : (
+                <Text style={[styles.footerBtnText, { color: colors.primaryText }]}>
+                  {editingNote ? 'Save Changes' : 'Save Note'}
+                </Text>
+              )}
+            </Pressable>
+          </View>
         </KeyboardAvoidingView>
       </Modal>
     </View>
@@ -505,5 +554,21 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
+  modalFooter: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  footerBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerBtnText: { fontSize: 15, fontWeight: '800' },
   removePhotoText: { fontSize: 13, fontWeight: '700' },
 });
